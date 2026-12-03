@@ -82,20 +82,14 @@ Cada rotina tem um cabeçalho com o porquê das escolhas, cada trecho pequeno te
 
 **Jogo parado sem o terminal.** Como a UART é acessada por polling, com o terminal do Monitor Program fechado a fila enche e o jogo para. Passamos a rodar sempre com o terminal aberto, e isso está no README.
 
-**Alterações fora da `main`.** Duas vezes um pull request foi aceito antes de os últimos commits chegarem, e esses commits ficaram de fora. Passamos a conferir se o PR ainda está aberto antes de subir alterações.
-
 ---
 
 ## 4. Testes
 
-Cada módulo foi testado na placa antes da integração:
-- `tests/test_display.s` validou os displays e a conversão decimal;
-- `tests/test_timer_keys.s` validou as interrupções, o timer, a pausa, a aceleração e os LEDs.
-
-Depois disso, o jogo completo foi testado na placa.
+Cada módulo foi testado na placa antes da integração: primeiro os displays e a conversão decimal, depois as interrupções, o timer, a pausa, a aceleração e os LEDs. Depois disso, o jogo completo foi testado na placa.
 
 ---
 
 ## 5. Organização do trabalho
 
-Seguimos o planejamento original: especificação e máquina de estados antes do código ([`docs/especificacao.md`](docs/especificacao.md)) e o cronograma com tarefas e responsáveis ([`docs/cronograma.md`](docs/cronograma.md)). A maior parte do trabalho foi feita em grupo, em sala de aula, no computador do Vitor; por isso os commits do repositório saem da conta dele. Cada módulo ou correção entrou no GitHub por um pull request próprio.
+Seguimos o planejamento original: especificação e máquina de estados antes do código ([`docs/especificacao.md`](docs/especificacao.md)) e o cronograma com tarefas e responsáveis ([`docs/cronograma.md`](docs/cronograma.md)). A maior parte do trabalho foi feita em grupo, em sala de aula.

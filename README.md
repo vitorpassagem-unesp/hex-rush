@@ -65,9 +65,6 @@ hex-rush/
 ├── uart.s              mensagens no terminal
 ├── targets.s           lista fixa dos 100 alvos
 ├── utils.s             conversão para decimal (usada por display.s e uart.s)
-├── tests/
-│   ├── test_display.s      teste isolado de display.s e utils.s
-│   └── test_timer_keys.s   teste de interrupts.s, timer.s e leds.s
 └── docs/
     ├── especificacao.md    decisões, máquina de estados, interfaces
     ├── cronograma.md       cronograma e divisão de tarefas
@@ -211,14 +208,6 @@ Rotinas usadas por mais de um módulo.
 | Rotina | Entrada | Saída | O que faz |
 |---|---|---|---|
 | `to_bcd` | r4 = valor | r2 = valor em BCD compactado | Para cada potência de 10 (10.000.000 até 1), conta quantas vezes ela cabe no valor, subtraindo, e guarda a contagem como um nibble. Ex.: 507 → `0x00000507`. Valores acima de 99.999.999 são limitados a esse máximo. Não usa `div` nem `mul`, que o processador da placa não tem. |
-
-### `tests/test_display.s`
-
-Programa de teste isolado de `display.s` e `utils.s` (projeto: este arquivo **primeiro**, depois `display.s` e `utils.s`). Tem um tratador próprio em `.org 0x20` (acende os LEDR e trava) e usa o timer **por polling**, sem interrupções. Mostra `PLAY` por 2 s, `GO  0507` por 2 s, `GO  0000` por 2 s e, depois, um alvo de teste andando de HEX7 a HEX1 enquanto HEX0 acompanha as chaves.
-
-### `tests/test_timer_keys.s`
-
-Programa de teste de `interrupts.s`, `timer.s` e `leds.s` (projeto: `interrupts.s` **primeiro**, depois este arquivo, `timer.s`, `leds.s`, `display.s`, `utils.s`). Declara os próprios flags, fazendo o papel do `main.s`. Mostra em `GO  dddd` um contador que sobe 1 por tick, cicla os LEDG de 0 a 3, mostra SW[17:14] em unário nos LEDR, acelera com KEY1 e pausa/continua com KEY2.
 
 ### `docs/especificacao.md`
 
