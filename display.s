@@ -1,8 +1,7 @@
 /* ============================================================================
  * display.s - Modulo dos displays de 7 segmentos (HEX7..HEX0)
  *
- * Criado a partir do teste visual do Gustavo Gomes (set_hex_digit). O teste
- * isolado esta em tests/test_display.s.
+ * Criado a partir do teste visual do Gustavo Gomes (set_hex_digit).
  *
  * Rotinas (convencao Nios II: argumentos em r4-r7, retorno em r2):
  *   set_hex_raw     r4 = display 0..7, r5 = padrao de 7 segmentos
