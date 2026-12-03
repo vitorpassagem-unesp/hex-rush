@@ -6,6 +6,8 @@ Um alvo hexadecimal (0–F) aparece em HEX7 e anda um display para a direita a c
 
 **Grupo:** Gustavo Gomes da Cruz, Gustavo Varjão de Frias, Moisés Nascimento Dearo e Vitor Passagem.
 
+As decisões do projeto, suas justificativas e as dificuldades encontradas estão no **[relatório](RELATORIO.md)**.
+
 ---
 
 ## Como montar e rodar
