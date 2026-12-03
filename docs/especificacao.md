@@ -103,7 +103,7 @@ Modelo geral: as ISRs (timer e KEY) **só levantam flags**, e o laço principal 
 stateDiagram-v2
     direction LR
 
-    [*] --> AGUARDANDO : T0 - ligar a placa
+    [*] --> AGUARDANDO : T0 - ligar a placa ou KEY0 (reset), de qualquer estado
 
     AGUARDANDO --> INICIO : T11 - KEY1
 
@@ -126,6 +126,7 @@ stateDiagram-v2
         HEX3-HEX0 = PLAY, resto apagado
         LEDR e LEDG apagados, timer parado
         UART: Pressione KEY1 para iniciar
+        interrupts_init (liga KEY1/KEY2 e IRQs)
         KEY2 ignorado
     end note
 
@@ -147,6 +148,8 @@ stateDiagram-v2
     note right of PAUSADO
         Tudo congelado (HEX0 incluso)
         Timer guarda o tempo restante
+        Tick que já tinha chegado fica em FLAG_TICK
+        e é tratado logo após a T5
     end note
 
     note right of FIM_RODADA
@@ -172,12 +175,13 @@ stateDiagram-v2
 ### Estados
 
 #### AGUARDANDO
-**Entra:** só ao ligar a placa.
+**Entra:** ao ligar a placa ou com KEY0 (reset do sistema), vindo de qualquer estado.
 **Ações de entrada:**
 1. timer parado (nada de tick)
 2. HEX7–HEX4 apagados; HEX3–HEX0 ← `P L A Y`
 3. LEDR e LEDG apagados
 4. UART: `Pressione KEY1 para iniciar`
+5. `interrupts_init`: limpa o edgecapture, habilita interrupção de KEY1 e KEY2, IRQ0 e IRQ1 em `ienable` e o PIE. Sem esta ação nenhum botão funcionaria, nem o KEY1 que tira o jogo deste estado.
 
 **Enquanto está nele:** nada; só espera o KEY1. KEY2 é ignorado.
 **Periféricos:** HEX, LEDR, LEDG, UART, KEY (IRQ).
@@ -190,7 +194,7 @@ stateDiagram-v2
 3. índice da lista ← 0 (toda partida começa no primeiro alvo); alvo ← lista[0], próximo ← lista[1]
 4. pos ← 7
 5. limpa os flags de KEY1, KEY2 e tick, para que um aperto antigo não vaze para a partida nova
-6. apaga HEX7–HEX1 e escreve o alvo em HEX7
+6. apaga os 8 displays (`clear_hex`) e escreve o alvo em HEX7; HEX0 volta a mostrar as chaves na primeira volta do JOGANDO
 7. LEDG ← `00000111` e LEDR ← unário do próximo
 8. programa o timer com o período e dá START
 
@@ -205,6 +209,7 @@ stateDiagram-v2
 **Entrada:** STOP no timer (o contador guarda o tempo restante).
 **Enquanto está nele:** nada; HEX0 não atualiza e o alvo não anda.
 **Saída:** START no timer (continua do tempo restante).
+**Tick pendente:** durante a pausa não chegam ticks novos, mas um tick que chegou um instante antes do KEY2 fica guardado em `FLAG_TICK` (o PAUSADO não olha esse flag). Ele é tratado logo depois da T5, então o alvo pode andar no mesmo instante em que o jogo volta (decisão do grupo: "processa ao despausar").
 **Periféricos:** Timer, KEY (IRQ).
 
 #### FIM_RODADA (passagem, sem espera)
@@ -235,7 +240,7 @@ stateDiagram-v2
 
 | # | De → Para | Condição | Ação |
 |---|---|---|---|
-| T0 | ● → AGUARDANDO | ligar a placa | — |
+| T0 | ● ou qualquer estado → AGUARDANDO | ligar a placa ou KEY0 (reset do sistema) | — (é o hardware que reinicia; não passa pelo código do jogo) |
 | T11 | AGUARDANDO → INICIO | KEY1 | — |
 | T1 | INICIO → JOGANDO | sempre | — |
 | T2 | JOGANDO → JOGANDO | tick e pos > 1 | apaga HEX[pos]; pos ← pos − 1; escreve o alvo em HEX[pos] |
@@ -249,10 +254,11 @@ stateDiagram-v2
 | T10 | PAUSADO → INICIO | KEY1 | — (o INICIO refaz tudo, inclusive o START do timer) |
 
 Observações:
-- O AGUARDANDO só existe uma vez, ao ligar a placa: todo KEY1 posterior leva direto ao INICIO.
+- Só se volta ao AGUARDANDO ligando a placa ou com KEY0. Dentro do jogo, todo KEY1 leva direto ao INICIO.
 - T7 e T8 são complementares: uma das duas sempre acontece ao sair de FIM_RODADA.
 - O alvo faz T2 seis vezes (7 → 1) e depois T3: são 7 períodos para o jogador acertar.
-- No PAUSADO o tick nem chega, porque o timer está parado; KEY1 reinicia (T10). No FIM_JOGO, KEY2 e tick são ignorados.
+- No PAUSADO não chegam ticks novos, porque o timer está parado; um tick que já tinha chegado espera em `FLAG_TICK` e é tratado logo após a T5. KEY1 reinicia (T10). No FIM_JOGO, KEY2 é descartado e não há ticks.
+- **Eventos são recados guardados, não pulsos.** KEY1, KEY2 e tick viram flags na memória que ficam em 1 até um estado consumi-los. Um botão apertado durante um estado de passagem (INICIO depois de limpar os flags, ou FIM_RODADA) não se perde: é tratado na volta seguinte do JOGANDO.
 
 ---
 
