@@ -47,7 +47,8 @@ Em vez de um gerador de números aleatórios, usamos **uma lista fixa de 100 alv
 
 ### Regras que o enunciado deixou abertas
 
-- **3 vidas** e **1 ponto por acerto**.
+- **3 vidas:** nem tantas que o jogo fique fácil, nem tão poucas que não dê para jogar e aprender a conversão.
+- **1 ponto por acerto:** como nenhuma situação do jogo vale mais pontos que outra, a pontuação é simplesmente o número de acertos.
 - **O acerto é decidido quando o alvo chega a HEX0**: vale o valor montado nas chaves naquele instante, o que é compatível com a Figura 1 do enunciado.
 - **Antes de jogar**, a placa mostra `PLAY` e o terminal pede o KEY1. **No fim**, mostra `GO  dddd` com os pontos.
 - **A pausa congela tudo**, inclusive HEX0. KEY1 durante a pausa reinicia a partida.
