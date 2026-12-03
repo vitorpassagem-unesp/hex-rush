@@ -35,6 +35,7 @@ Um alvo hexadecimal (0–F) aparece em HEX7 e anda um display para a direita a c
 |---|---|
 | KEY1 | Inicia a partida; reinicia a qualquer momento (inclusive na pausa e no fim de jogo) |
 | KEY2 | Pausa / continua |
+| KEY0 | Reset do sistema: de qualquer estado, a placa volta ao `PLAY` (AGUARDANDO). Não passa pelo código do jogo |
 | SW[17:14] | Resposta do jogador (binário) |
 
 ### Saídas
